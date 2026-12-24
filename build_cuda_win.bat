@@ -32,7 +32,7 @@ if errorlevel 1 (echo [ERROR] nvcc --version failed. & exit /b 1)
 REM detect compiled CUDA archs -> TORCH_CUDA_ARCH_LIST 
 set "ARCH_FILE=%TEMP%\torch_arch_detect_%RANDOM%.tmp"
 
-"%PY%" -c "import torch, re, sys; out=[]; [out.append(f'{m.group(1)[:-1]}.{m.group(1)[-1]}{m.group(2)}') if (m := re.match(r'sm_(\d+)([a-z]*)', a)) else sys.exit('bad arch: '+a) for a in torch.cuda.get_arch_list()]; open(r'%ARCH_FILE%','w').write(';'.join(out)+'\n')"
+"%PY%" -c "import torch, re, sys; out=[]; [out.append(f'{m.group(1)[:-1]}.{m.group(1)[-1]}{m.group(2)}') if (m := re.fullmatch(r'sm_(\d+)([a-z]*)', a)) else None for a in torch.cuda.get_arch_list() if a.startswith('sm_')]; open(r'%ARCH_FILE%','w').write(';'.join(out)+'\n')"
 if errorlevel 1 (echo [ERROR] Architecture detection failed. & del "%ARCH_FILE%" 2>nul & exit /b 1)
 
 set "TORCH_CUDA_ARCH_LIST="
